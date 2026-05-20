@@ -13,6 +13,10 @@ inputs:
     description: 'GitHub token used to authenticate with GHCR. Must have packages:write permission. Defaults to github.token.'
     required: false
     default: ${{ github.token }}
+  nuget-token:
+    description: 'Optional separate token exposed to the Docker build as the `github_packages_token` secret (used by Dockerfiles that restore from GitHub Packages cross-org). When empty, falls back to `token`.'
+    required: false
+    default: ''
   docker-file-path:
     description: 'Path to Dockerfile relative to repo root'
     required: false
@@ -118,6 +122,6 @@ runs:
         cache-from: ${{ inputs.cache-from }}
         cache-to: ${{ inputs.push == 'true' && inputs.cache-to || '' }}
         secrets: |
-          github_packages_token=${{ inputs.token }}
+          github_packages_token=${{ inputs.nuget-token != '' && inputs.nuget-token || inputs.token }}
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
